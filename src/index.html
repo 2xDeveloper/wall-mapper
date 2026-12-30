@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#07090b" />
+    <title>Wall mapper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="top">
+        <button id="projBtn" class="pln" title="Your saved walls">
+          <span id="projName">My wall</span>
+          <svg class="i" data-ic="down"></svg>
+        </button>
+        <button id="undoB" class="pln" aria-label="Undo" title="Undo (Ctrl Z or Cmd Z)"><svg class="i" data-ic="undo"></svg></button>
+        <button id="redoB" class="pln" aria-label="Redo" title="Redo (Shift with Ctrl Z or Cmd Z)"><svg class="i" data-ic="redo"></svg></button>
+        <span class="sp"></span>
+        <i id="recDot" hidden></i>
+        <span id="outStat" hidden></span>
+        <button id="openOut" class="pri">Open projector</button>
+        <button id="fillB" class="pri" title="Makes the projector window fill the whole projector" hidden>Fill the screen</button>
+        <button id="outlB" class="tgl" aria-pressed="true" title="Outlines on the wall while you map (O)">Outlines</button>
+        <button id="blkB" class="tgl" aria-pressed="false" title="Turn the wall black (B)">Blackout</button>
+        <button id="showB" class="tgl" aria-pressed="false" title="Hide every outline and just play (H)">Show time</button>
+        <button id="moreB" class="pln" aria-label="More" title="More"><svg class="i" data-ic="more"></svg></button>
+      </header>
+      <main>
+        <aside id="left">
+          <button id="readyB" class="pri" style="width: 100%; margin-bottom: 12px; min-height: 46px; font-size: 15px">
+            Ready-made shows
+          </button>
+          <h2>Add</h2>
+          <div class="adds" id="adds">
+            <button data-add="shape">
+              <svg class="i" data-ic="shape"></svg>
+              Shape
+            </button>
+            <button data-add="wall">
+              <svg class="i" data-ic="wall"></svg>
+              Whole wall
+            </button>
+            <button data-add="draw">
+              <svg class="i" data-ic="draw"></svg>
+              Draw it
+            </button>
+            <button data-add="words">
+              <svg class="i" data-ic="words"></svg>
+              Words
+            </button>
+            <button data-add="Door">
+              <svg class="i" data-ic="door"></svg>
+              Door
+            </button>
+            <button data-add="Window">
+              <svg class="i" data-ic="window"></svg>
+              Window
+            </button>
+            <button data-add="Speaker or TV">
+              <svg class="i" data-ic="speaker"></svg>
+              Speaker
+            </button>
+            <button data-add="black">
+              <svg class="i" data-ic="black"></svg>
+              Black out
+            </button>
+            <button data-add="box">
+              <svg class="i" data-ic="box"></svg>
+              Box
+            </button>
+            <button data-add="walls">
+              <svg class="i" data-ic="corner"></svg>
+              Corner
+            </button>
+            <button data-add="line">
+              <svg class="i" data-ic="line"></svg>
+              Light line
+            </button>
+            <label class="btn file">
+              <svg class="i" data-ic="video"></svg>
+              Video
+              <input id="addMedia" type="file" accept="video/*,image/*,audio/*" multiple aria-label="Add a video, photo or song" />
+            </label>
+          </div>
+          <form class="link" data-link>
+            <input type="url" placeholder="Paste a video link" aria-label="Video link" autocomplete="off" />
+            <button>Add</button>
+          </form>
+          <div class="dim ytStat" style="margin-top: 6px" hidden></div>
+          <h2>On the wall</h2>
+          <div id="layers"></div>
+        </aside>
+
+        <section id="mid">
+          <div class="bar">
+            <div class="seg" id="modes" role="group" aria-label="How to map"></div>
+            <span class="sp"></span>
+            <button id="snapB" class="tgl" aria-pressed="true" title="Line up with other shapes. Hold Alt to turn off for a moment.">
+              <svg class="i" data-ic="snap"></svg>
+              <span>Snap</span>
+            </button>
+            <button
+              id="lightB"
+              class="tgl"
+              aria-pressed="false"
+              title="Fill the picked shape with white so you can find it on the wall (L)"
+            >
+              <svg class="i" data-ic="light"></svg>
+              <span>Find it</span>
+            </button>
+            <button id="photoB" title="Map on top of a photo of your real wall">
+              <svg class="i" data-ic="photo"></svg>
+              <span>Wall photo</span>
+            </button>
+          </div>
+          <div id="opts">
+            <div id="gridOpts" hidden>
+              <button data-g="2">2×2</button>
+              <button data-g="3">3×3</button>
+              <button data-g="4">4×4</button>
+              <button data-g="6">6×6</button>
+              <button data-g="8">8×8</button>
+              <button id="foldBtn" class="tgl" aria-pressed="false" title="Straight folds instead of smooth curves">Sharp folds</button>
+              <button id="gridReset">Reset</button>
+            </div>
+            <div id="bendOpts" hidden><button id="bendReset">Reset bend</button></div>
+            <div id="ptOpts" hidden>
+              <button id="ptRound">Round or sharp</button>
+              <button id="ptDel">Remove point</button>
+            </div>
+            <span id="tip"></span>
+          </div>
+          <div id="stage">
+            <canvas id="pv" aria-label="Your wall. Drag shapes here."></canvas>
+            <button id="sndPill" class="float" hidden>Click here to turn the sound on</button>
+            <button id="newPill" class="float" hidden>New version is ready. Click to load it</button>
+            <div id="toolBar" class="float" hidden>
+              <span id="toolMsg"></span>
+              <button id="toolCancel">Cancel</button>
+              <button id="toolDone" class="pri">Done</button>
+            </div>
+            <div id="zoomBox" class="float">
+              <button id="zOut" aria-label="Zoom out"><svg class="i" data-ic="minus"></svg></button>
+              <span id="zPct">100%</span>
+              <button id="zIn" aria-label="Zoom in"><svg class="i" data-ic="plus"></svg></button>
+              <button id="bigB" aria-pressed="false" aria-label="Bigger picture" title="Hide the side panels for a bigger picture (F)">
+                <svg class="i" data-ic="full"></svg>
+              </button>
+            </div>
+            <div id="start" hidden>
+              <div>
+                <h1>What do you want to light up?</h1>
+                <div class="four">
+                  <button data-go="wall">
+                    <svg class="i" data-ic="wall"></svg>
+                    My whole wall
+                  </button>
+                  <button data-go="door">
+                    <svg class="i" data-ic="door"></svg>
+                    Around my door
+                  </button>
+                  <button data-go="box">
+                    <svg class="i" data-ic="box"></svg>
+                    A box or shelf
+                  </button>
+                  <button data-go="shows">
+                    <svg class="i" data-ic="star"></svg>
+                    Ready-made shows
+                  </button>
+                </div>
+                <form class="link" data-link style="margin: 0">
+                  <input type="url" placeholder="Or paste a video link" aria-label="Video link" autocomplete="off" />
+                  <button>Add</button>
+                </form>
+                <div class="dim ytStat" hidden></div>
+              </div>
+            </div>
+          </div>
+          <div id="nudge">
+            <button data-n="-1,0" aria-label="Left"><svg class="i" data-ic="left"></svg></button>
+            <button data-n="0,-1" aria-label="Up"><svg class="i" data-ic="up"></svg></button>
+            <button data-n="0,1" aria-label="Down"><svg class="i" data-ic="down"></svg></button>
+            <button data-n="1,0" aria-label="Right"><svg class="i" data-ic="right"></svg></button>
+            <button id="nStep" title="How far each tap moves">1 px</button>
+          </div>
+          <div id="scenes"></div>
+        </section>
+
+        <aside id="right">
+          <nav id="tabs" aria-label="Settings">
+            <button data-t="ly" class="lt">
+              <svg class="i" data-ic="layers"></svg>
+              Layers
+            </button>
+            <button data-t="fx">
+              <svg class="i" data-ic="star"></svg>
+              Effects
+            </button>
+            <button data-t="vid">
+              <svg class="i" data-ic="video"></svg>
+              Video
+            </button>
+            <button data-t="adj">
+              <svg class="i" data-ic="sliders"></svg>
+              Adjust
+            </button>
+            <button data-t="shp">
+              <svg class="i" data-ic="shape"></svg>
+              Shape
+            </button>
+            <button data-t="show">
+              <svg class="i" data-ic="music"></svg>
+              Show
+            </button>
+          </nav>
+
+          <div class="pane" id="p-fx">
+            <div class="find">
+              <svg class="i" data-ic="search"></svg>
+              <input type="text" id="fxFind" placeholder="Search effects" aria-label="Search effects" autocomplete="off" />
+            </div>
+            <div class="chips" id="cats" style="margin-top: 10px"></div>
+            <h2 style="margin-top: 14px">Colors</h2>
+            <div class="sw" id="pals"></div>
+            <div class="row" id="mine" style="margin-top: 8px" hidden>
+              <input type="color" data-mc="0" aria-label="Color 1" class="fx0" />
+              <input type="color" data-mc="1" aria-label="Color 2" class="fx0" />
+              <input type="color" data-mc="2" aria-label="Color 3" class="fx0" />
+              <small>Your 3 colors</small>
+            </div>
+            <div id="fxGrid"></div>
+            <p id="noFx" class="dim" hidden>Nothing found. Try fire, snow or space.</p>
+          </div>
+
+          <div class="pane" id="p-vid" hidden>
+            <form class="link" data-link style="margin-top: 0">
+              <input type="url" placeholder="Paste a video link" aria-label="Video link" autocomplete="off" />
+              <button>Add</button>
+            </form>
+            <div class="dim ytStat" style="margin-top: 6px" hidden></div>
+            <div class="row" id="vidTo" style="margin-top: 8px; align-items: center; flex-wrap: nowrap" hidden>
+              <small style="flex: none">Put it in</small>
+              <div class="seg" style="flex: 1" role="group" aria-label="Where the next video goes">
+                <button data-vt="new" style="flex: 1; padding: 0 6px">A new shape</button>
+                <button data-vt="this" style="flex: 1; padding: 0 6px">This shape</button>
+              </div>
+            </div>
+            <div class="row" style="margin-top: 8px">
+              <label class="btn file">
+                Upload
+                <input id="upMedia" type="file" accept="video/*,image/*" multiple aria-label="Upload a video or photo" />
+              </label>
+              <button id="camB" class="nph">Live camera</button>
+            </div>
+            <h2>Your videos and photos</h2>
+            <div class="lib" id="lib"></div>
+            <div id="vidSel" hidden>
+              <h2>Sound</h2>
+              <div class="row">
+                <button id="vSnd" class="fx0"></button>
+                <input type="range" data-k="vol" min="0" max="1" step=".01" aria-label="Volume" />
+              </div>
+              <p id="vHush" class="dim" style="margin: 6px 0 0" hidden>This video has no sound in it. The video itself is silent.</p>
+              <h2>How it fits</h2>
+              <div class="seg" id="fits">
+                <button data-fit="fill" style="flex: 1">Fill</button>
+                <button data-fit="whole" style="flex: 1">Whole</button>
+                <button data-fit="stretch" style="flex: 1">Stretch</button>
+              </div>
+              <div class="row" style="margin-top: 8px">
+                <button id="matchB" title="Gives the shape the video's own proportions">Match video shape</button>
+                <button id="vReset">Reset</button>
+              </div>
+              <label class="sl">
+                Zoom
+                <output></output>
+                <input type="range" data-k="zoom" min=".3" max="4" step=".01" data-d="1" />
+              </label>
+              <div class="row" style="margin-top: 8px">
+                <button data-turn="90">Turn 90°</button>
+                <button data-flip="flipx">Flip</button>
+                <button data-flip="flipy">Upside down</button>
+              </div>
+              <label class="sl">
+                Speed
+                <output></output>
+                <input type="range" data-k="speed" min="0" max="3" step=".05" data-d="1" />
+              </label>
+              <label class="sl">
+                Hide dark grey (for black backgrounds)
+                <output></output>
+                <input type="range" data-k="crush" min="0" max=".4" step=".01" data-d="0" />
+              </label>
+            </div>
+          </div>
+
+          <div class="pane" id="p-adj" hidden>
+            <div class="none" data-need>Tap a shape on the wall first.</div>
+            <div data-have>
+              <div id="adjBare" class="none" hidden>
+                <span id="bareTx"></span>
+                <button id="bareB" class="pri"></button>
+              </div>
+              <div id="fxSet">
+                <h2 id="fxNm">Effect</h2>
+                <label class="sl" id="txtRow">
+                  Words
+                  <input type="text" id="fxText" maxlength="40" />
+                </label>
+                <label class="sl">
+                  Speed
+                  <output></output>
+                  <input type="range" data-k="speed" min="0" max="3" step=".05" data-d="1" />
+                </label>
+                <label class="sl">
+                  Pattern size
+                  <output></output>
+                  <input type="range" data-k="size" min=".3" max="3" step=".05" data-d="1" />
+                </label>
+                <div id="knobs"></div>
+                <label class="tg">
+                  <input type="checkbox" id="spread" />
+                  Spread it across every shape
+                </label>
+              </div>
+              <h2>Light and color</h2>
+              <label class="sl">
+                How solid
+                <output></output>
+                <input type="range" data-k="op" min="0" max="1" step=".01" data-d="1" />
+              </label>
+              <div data-pic>
+                <label class="sl">
+                  Brightness
+                  <output></output>
+                  <input type="range" data-k="bri" min="0" max="2.5" step=".01" data-d="1" />
+                </label>
+                <label class="sl">
+                  Contrast
+                  <output></output>
+                  <input type="range" data-k="con" min=".3" max="2.5" step=".01" data-d="1" />
+                </label>
+                <label class="sl">
+                  Color strength
+                  <output></output>
+                  <input type="range" data-k="sat" min="0" max="2.5" step=".01" data-d="1" />
+                </label>
+                <label class="sl">
+                  Shift the colors
+                  <output></output>
+                  <input type="range" data-k="hue" min="0" max="1" step=".01" data-d="0" />
+                </label>
+              </div>
+              <label class="sl" id="softRow">
+                Soft edges
+                <output></output>
+                <input type="range" data-k="soft" min="0" max=".5" step=".005" data-d="0" />
+              </label>
+              <div data-pic>
+                <h2 style="margin-top: 20px">Mix with what is under it</h2>
+                <div class="chips" id="blends">
+                  <button data-bl="normal">Cover</button>
+                  <button data-bl="add">Add light</button>
+                  <button data-bl="screen">Soft light</button>
+                  <button data-bl="multiply">Darken</button>
+                </div>
+                <h2>Fun filters</h2>
+                <div class="chips" id="filts"></div>
+                <div id="filtSl"></div>
+              </div>
+              <label class="tg" id="beatRow">
+                <input type="checkbox" id="beatL" />
+                Move with the music
+              </label>
+              <div class="row" data-pic style="margin-top: 6px">
+                <button id="copyLook">Copy look</button>
+                <button id="pasteLook" disabled>Paste look</button>
+                <button id="resetLook">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane" id="p-shp" hidden>
+            <div class="none" data-need>Tap a shape on the wall first.</div>
+            <div data-have>
+              <label class="sl" style="margin-top: 0">
+                Name
+                <input type="text" id="shpName" maxlength="40" />
+              </label>
+              <div data-shape>
+                <h2>Outline</h2>
+                <div class="chips" id="outs"></div>
+                <label class="sl" id="olTextRow">
+                  Words
+                  <input type="text" id="olText" maxlength="40" />
+                </label>
+                <div class="chips" id="fonts" style="margin-top: 8px"></div>
+                <label class="sl" id="olR">
+                  Round the corners
+                  <output></output>
+                  <input type="range" id="olRr" min="0" max=".5" step=".005" data-d="0" />
+                </label>
+                <label class="sl" id="olW">
+                  Frame thickness
+                  <output></output>
+                  <input type="range" id="olWw" min=".02" max=".45" step=".005" data-d=".12" />
+                </label>
+              </div>
+              <h2>Light on the edge</h2>
+              <div class="chips" id="bords"></div>
+              <div id="bdOpts">
+                <div class="sw" id="bdCols" style="margin-top: 8px"></div>
+                <label class="sl">
+                  Thickness
+                  <output></output>
+                  <input type="range" data-b="w" min=".3" max="4" step=".05" data-d="1" />
+                </label>
+                <label class="sl">
+                  Speed
+                  <output></output>
+                  <input type="range" data-b="sp" min="0" max="4" step=".05" data-d="1" />
+                </label>
+              </div>
+              <div data-shape>
+                <label class="tg" style="margin-top: 8px">
+                  <input type="checkbox" id="solidT" />
+                  Fire, snow and candy hit this
+                </label>
+              </div>
+              <h2>Size and place</h2>
+              <div class="g2">
+                <button data-sz=".98">Smaller</button>
+                <button data-sz="1.02">Bigger</button>
+                <button data-rt="-1">Turn left</button>
+                <button data-rt="1">Turn right</button>
+              </div>
+              <div class="g2" style="margin-top: 8px">
+                <button id="dupB">Duplicate</button>
+                <button id="fullB" data-shape>Fill the wall</button>
+                <button id="squareB" data-shape>Straighten</button>
+                <button id="lockB">Lock</button>
+              </div>
+              <div class="row" style="margin-top: 8px">
+                <button id="upB">Bring forward</button>
+                <button id="downB">Send back</button>
+                <button id="delB" style="color: var(--bad)">Delete</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane" id="p-show" hidden>
+            <div class="row ph" style="margin-bottom: 14px"><button id="ready2" class="pri">Ready-made shows</button></div>
+            <h2>Scenes</h2>
+            <div class="chips" id="scList"></div>
+            <label class="sl">
+              Fade between looks
+              <output></output>
+              <input type="range" data-s="fade" min="0" max="6" step=".1" data-d="1.2" />
+            </label>
+            <h2>Auto-play</h2>
+            <label class="tg">
+              <input type="checkbox" id="autoOn" />
+              Change every
+              <input type="number" id="autoSec" min="2" max="600" style="width: 76px; min-height: 36px" aria-label="Seconds" />
+              sec
+            </label>
+            <div class="seg" id="autoWhat">
+              <button data-w="looks" style="flex: 1">New effects</button>
+              <button data-w="scenes" style="flex: 1">My scenes</button>
+            </div>
+            <label class="tg">
+              <input type="checkbox" id="autoPal" />
+              New colors too
+            </label>
+            <label class="tg">
+              <input type="checkbox" id="autoBeat" />
+              Change on the beat
+            </label>
+            <button id="nextB" style="width: 100%">Next look now</button>
+            <h2>Music</h2>
+            <div class="row">
+              <label class="btn file nph">
+                Choose a song
+                <input id="song" type="file" accept="audio/*,video/*" aria-label="Choose a song" />
+              </label>
+              <button id="songP">Play</button>
+            </div>
+            <div class="dim" id="songNm" style="margin-top: 6px"></div>
+            <div class="meter nph"><i id="lvl"></i></div>
+            <label class="sl">
+              Volume
+              <output></output>
+              <input type="range" data-s="vol" min="0" max="1" step=".01" data-d="1" />
+            </label>
+            <label class="tg">
+              <input type="checkbox" id="micT" />
+              Listen to music playing in the room
+            </label>
+            <label class="tg">
+              <input type="checkbox" id="beatT" />
+              Pulse on the beat
+            </label>
+            <h2>Extras</h2>
+            <label class="sl">
+              Brightness of the whole wall
+              <output></output>
+              <input type="range" data-s="master" min="0" max="1" step=".01" data-d="1" />
+            </label>
+            <label class="tg">
+              <input type="checkbox" id="hero" />
+              Blip walks across your shapes
+            </label>
+            <div class="row">
+              <button id="touchB">Touch the water or smoke</button>
+              <button id="recBtn" class="nph">Record a video</button>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div id="localOut"></div>
+
+    <div class="ovl" id="shows" hidden>
+      <div class="card" role="dialog" aria-label="Ready-made shows">
+        <div class="hd">
+          <h1>Ready-made shows</h1>
+          <button data-x>Close</button>
+        </div>
+        <div id="showGrid"></div>
+      </div>
+    </div>
+
+    <div class="ovl" id="phoneM" hidden>
+      <div class="card" style="width: min(420px, 100%)" role="dialog" aria-label="Control it from your phone">
+        <div class="hd">
+          <h1>Control it from your phone</h1>
+          <button data-x>Close</button>
+        </div>
+        <div>Point the phone camera at this. The phone has to be on the same wifi as this computer.</div>
+        <canvas id="qr" style="width: 260px; height: 260px; justify-self: center; border-radius: 8px; image-rendering: pixelated"></canvas>
+        <div id="phoneLinks" style="word-break: break-all; font-size: 14px"></div>
+      </div>
+    </div>
+
+    <div class="ovl" id="photoM" hidden>
+      <div class="card" role="dialog" aria-label="Photo of your wall">
+        <div class="hd">
+          <h1>Photo of your wall</h1>
+          <button data-x>Close</button>
+        </div>
+        <div id="ph1">
+          <div>Map right on top of a picture of your real wall.</div>
+          <ol style="margin: 10px 0; padding-left: 22px; display: grid; gap: 6px">
+            <li>Press the button below. The wall turns white.</li>
+            <li>Stand by the projector and take a photo. Get the whole white picture in it.</li>
+            <li>Pick the photo here.</li>
+          </ol>
+          <div class="row">
+            <button id="phWhite">Turn the wall white</button>
+            <label class="btn pri file">
+              Take or pick the photo
+              <input id="phFile" type="file" accept="image/*" aria-label="Wall photo" />
+            </label>
+          </div>
+        </div>
+        <div id="ph2" hidden style="display: grid; gap: 10px">
+          <div>Drag the 4 dots onto the corners of the white picture.</div>
+          <div id="phPhoto"><canvas id="phCv"></canvas></div>
+          <div class="row">
+            <button id="phAuto">Find corners for me</button>
+            <button id="phOk" class="pri">Looks right</button>
+          </div>
+        </div>
+        <div id="ph3" hidden style="display: grid; gap: 10px">
+          <label class="tg">
+            <input type="checkbox" id="phOn" />
+            Show the photo behind my shapes
+          </label>
+          <label class="sl">
+            How bright
+            <output></output>
+            <input type="range" id="phDim" min=".1" max="1" step=".02" />
+          </label>
+          <div class="row">
+            <button id="phWand" class="pri">Tap a thing to outline it</button>
+            <button id="phCorners">Fix the corners</button>
+            <button id="phNew">New photo</button>
+            <button id="phDel">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ovl" id="coach" hidden>
+      <div class="card" role="dialog" aria-label="Fit my projector">
+        <div class="hd">
+          <h1>Fit my projector</h1>
+          <button id="coachX">Done</button>
+        </div>
+        <small>The wall now shows a test picture. The white frame is everything the projector can light up.</small>
+        <h2 style="margin: 4px 0 0">1. Projector settings</h2>
+        <div id="chk"></div>
+        <h2 style="margin: 4px 0 0">2. Measure, in feet</h2>
+        <div class="cgrid">
+          <label>
+            Lens to wall now
+            <input type="number" id="cDist" min="1" step="0.5" placeholder="14" />
+          </label>
+          <label>
+            Picture width now
+            <input type="number" id="cPicW" min="0.5" step="0.5" placeholder="10" />
+          </label>
+          <label>
+            Width you want
+            <input type="number" id="cWantW" min="0.5" step="0.5" placeholder="12" />
+          </label>
+          <label>
+            Height you want
+            <input type="number" id="cWantH" min="0.5" step="0.5" placeholder="6" />
+          </label>
+          <label>
+            Farthest it can go back
+            <input type="number" id="cMax" min="1" step="0.5" placeholder="16" />
+          </label>
+        </div>
+        <h2 style="margin: 4px 0 0">3. What to do</h2>
+        <canvas id="coachCv" width="640" height="360"></canvas>
+        <div id="coachOut"></div>
+      </div>
+    </div>
+
+    <div class="ovl" id="fileM" hidden>
+      <div class="card" role="dialog" aria-label="Move this wall to another computer">
+        <div class="hd">
+          <h1>Copy or paste a wall</h1>
+          <button data-x>Close</button>
+        </div>
+        <small>This saves the shapes and looks. Videos stay on this computer.</small>
+        <textarea id="json" rows="6" aria-label="Wall data" placeholder="Paste a wall here, then press Open it."></textarea>
+        <div class="row">
+          <button id="jCopy">Copy this wall</button>
+          <button id="jOpen" class="pri">Open it</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu" id="menu" hidden></div>
+    <div id="hint" role="status"></div>
+    <script>
+      (() => {
+        "use strict";
+        /*CODE*/
+      })();
+    </script>
+  </body>
+</html>

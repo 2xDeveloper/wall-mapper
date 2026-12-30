@@ -1,0 +1,3 @@
+# Only needed for video links (yt-dlp gets the video, ffmpeg joins its picture and sound)
+yt-dlp
+imageio-ffmpeg

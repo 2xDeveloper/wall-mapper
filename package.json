@@ -1,0 +1,16 @@
+{
+  "name": "wall-mapper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Projection mapping in the browser, with a phone as the remote control",
+  "scripts": {
+    "build": "python build.py",
+    "start": "python server.py",
+    "test": "node tests/run.js",
+    "effects": "node tools/effects.js sheet",
+    "thumbs": "node tools/effects.js thumbs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

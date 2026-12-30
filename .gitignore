@@ -1,0 +1,22 @@
+# built page
+dist/
+
+# made by the server while it runs: videos, photos and the private phone code
+data/
+
+# tests and tools
+node_modules/
+tests/out/
+tools/out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# editors and systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
