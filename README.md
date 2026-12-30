@@ -2,6 +2,8 @@
 
 Projection mapping in the browser. Point a projector at a wall, line up shapes with the door, the window or the clock, and light effects play on them and around them. It is for people who have a normal home projector and no mapping software.
 
+**[Try it in your browser](https://2xdeveloper.github.io/wall-mapper/)**: click "Around my door" and pick an effect. No projector is needed to look around. Only the phone remote and the video links need the server from "Run it".
+
 ![The editor: a door, a window, a clock and a speaker are mapped, and fire burns around them](docs/editor.jpg)
 
 The room in these pictures is a computer drawing, not a real photo.
