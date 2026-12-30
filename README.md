@@ -1,4 +1,4 @@
-# Wall mapper
+# Wall Mapper
 
 Projection mapping in the browser. Point a projector at a wall, line up shapes with the door, the window or the clock, and light effects play on them and around them. It is for people who have a normal home projector and no mapping software.
 
