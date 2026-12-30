@@ -27,6 +27,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python build.py
+      - run: cp docs/share.jpg dist/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
